@@ -1,0 +1,79 @@
+<div class="container">
+  <h2>Liste des Suggestions</h2>
+  
+  <!-- Statistics Bar -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-icon">📊</span>
+      <span class="stat-text">Total: {{ suggestions.length }}</span>
+    </div>
+    <div class="stat-item" *ngIf="favoritesCount > 0">
+      <span class="stat-icon">⭐</span>
+      <span class="stat-text">{{ favoritesCount }} favori(s)</span>
+    </div>
+    <div class="stat-item" *ngIf="totalLikes > 0">
+      <span class="stat-icon">👍</span>
+      <span class="stat-text">{{ totalLikes }} like(s)</span>
+    </div>
+  </div>
+  
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchTerm" 
+      placeholder="Rechercher par titre ou catégorie..."
+      class="search-input">
+  </div>
+
+  <!-- Suggestions List -->
+  <div class="suggestions-grid">
+    <div *ngFor="let suggestion of filteredSuggestions" class="suggestion-card">
+      <!-- Favorite badge -->
+      <div class="favorite-badge" *ngIf="suggestion.isFavorite">
+        ⭐ Favori
+      </div>
+      
+      <!-- Likes badge -->
+      <div class="likes-badge" *ngIf="suggestion.likes && suggestion.likes > 0">
+        👍 {{ suggestion.likes }}
+      </div>
+      
+      <div class="card-header">
+        <h3>{{ suggestion.title }}</h3>
+        <span class="status" [ngClass]="suggestion.status">{{ suggestion.status }}</span>
+      </div>
+      
+      <p class="description">{{ suggestion.description }}</p>
+      
+      <div class="card-info">
+        <span class="category">{{ suggestion.category }}</span>
+        <span class="date">{{ suggestion.date | date:'dd/MM/yyyy' }}</span>
+      </div>
+
+      <!-- Buttons (hidden if status is 'refusee') -->
+      <div class="card-actions" *ngIf="suggestion.status !== 'refusee'">
+        <!-- Updated Like button -->
+        <button 
+          (click)="incrementLikes(suggestion)" 
+          class="btn-like"
+          [ngClass]="{'btn-liked': suggestion.likes && suggestion.likes > 0}">
+          👍 Like ({{ suggestion.likes || 0 }})
+        </button>
+        
+        <!-- Favorite button -->
+        <button 
+          (click)="toggleFavorite(suggestion)" 
+          class="btn-favorite"
+          [ngClass]="{'btn-favorite-active': suggestion.isFavorite}">
+          {{ suggestion.isFavorite ? '⭐ Retirer' : '⭐ Ajouter' }}
+        </button>
+        
+        <!-- Details button -->
+        <button [routerLink]="['/suggestions', suggestion.id]" class="btn-details">
+          📄 Détails
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
